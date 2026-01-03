@@ -206,8 +206,8 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# Project specific - Knowledge folder contains only training images
-data/knowledge/
+# Project specific - Protect all training data and uploads
+data/
 
 # Image files - exclude all training/test images
 *.jpg

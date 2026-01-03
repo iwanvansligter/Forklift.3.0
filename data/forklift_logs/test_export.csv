@@ -1,3 +1,0 @@
-Event ID,Timestamp,Forklift ID,Status,Confidence,Source,Video File
-evt_001,2025-12-17T10:30:00Z,FL-001,LOADED,0.87,camera,
-evt_002,2025-12-17T10:25:00Z,FL-002,UNLOADED,0.91,camera,
