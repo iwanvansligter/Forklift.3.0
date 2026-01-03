@@ -1,0 +1,102 @@
+# Application Configuration
+
+# Application Metadata
+app:
+  name: "Forklift Detection System"
+  version: "2.0.0"
+  environment: "production"  # development | production
+
+# API Server
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false  # Auto-reload on code changes (development only)
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:5173"
+  api_key_enabled: false  # Enable API key authentication
+  api_keys:
+    - "your-secret-api-key-here"
+
+# WebSocket
+websocket:
+  enabled: true
+  max_connections: 100
+  heartbeat_interval: 30  # seconds
+
+# Streaming
+streaming:
+  method: "hls"  # hls | mjpeg
+  hls:
+    segment_duration: 2  # seconds
+    playlist_length: 5  # number of segments in playlist
+    output_dir: "data/streams"
+  mjpeg:
+    quality: 85  # JPEG quality (0-100)
+    fps: 15
+
+# Storage
+storage:
+  events_dir: "data/events"
+  knowledge_dir: "data/knowledge"
+  logs_dir: "data/logs"
+  streams_dir: "data/streams"
+
+  # Retention policies
+  retention:
+    events_days: 30  # Delete events older than N days
+    knowledge_days: 365  # Keep knowledge base for 1 year
+    logs_days: 7
+    streams_minutes: 2  # Keep HLS segments for 2 minutes
+
+  # Auto-cleanup
+  auto_cleanup:
+    enabled: true
+    schedule: "0 2 * * *"  # Cron: 2 AM daily
+
+# Database
+database:
+  type: "postgresql"  # postgresql | sqlite
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "forklift_db"
+    username: "forklift_user"
+    password: "change_this_password"
+    pool_size: 10
+  sqlite:
+    filepath: "data/database/forklift.db"
+
+# Notifications (optional)
+notifications:
+  enabled: false
+  webhook_url: "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+  events:
+    - event_created
+    - system_error
+  filters:
+    min_confidence: 0.8
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 9090  # Prometheus metrics endpoint
+  health_check_interval: 30  # seconds
+
+# Security
+security:
+  https:
+    enabled: false
+    cert_file: "/path/to/cert.pem"
+    key_file: "/path/to/key.pem"
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+
+# Feature Flags
+features:
+  zones: true  # Enable zone-based detection
+  video_clips: false  # Save video clips for events
+  analytics: true  # Enable analytics endpoints
+  knowledge_base_auto_import: true  # Auto-import from events

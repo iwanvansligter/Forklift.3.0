@@ -1,0 +1,92 @@
+[
+  {
+    "event_id": "evt_0bf2f920",
+    "timestamp": "2025-12-17T19:25:47.119489",
+    "forklift_id": "FL-215",
+    "status": "UNLOADED",
+    "confidence": 0.31707489490509033,
+    "source": "video_upload",
+    "video_file": "video_2152d552_WhatsApp Video 2025-12-17 at 14.51.37.mp4",
+    "total_detections": 2
+  },
+  {
+    "event_id": "evt_f76e8662",
+    "timestamp": "2025-12-17T19:22:56.639223",
+    "forklift_id": "FL-389",
+    "status": "UNLOADED",
+    "confidence": 0.31707489490509033,
+    "source": "video_upload",
+    "video_file": "video_3890918e_WhatsApp Video 2025-12-17 at 14.51.37.mp4",
+    "total_detections": 2
+  },
+  {
+    "event_id": "evt_7ac17a71",
+    "timestamp": "2025-12-17T19:22:19.166553",
+    "forklift_id": "FL-F02",
+    "status": "UNLOADED",
+    "confidence": 0.31707489490509033,
+    "source": "video_upload",
+    "video_file": "video_f02d71d0_WhatsApp Video 2025-12-17 at 14.51.37.mp4",
+    "total_detections": 2
+  },
+  {
+    "event_id": "evt_94b1dead",
+    "timestamp": "2025-12-17T19:16:49.540791",
+    "forklift_id": "FL-68A",
+    "status": "UNLOADED",
+    "confidence": 0.31707489490509033,
+    "source": "video_upload",
+    "video_file": "video_68ad985b_WhatsApp Video 2025-12-17 at 14.51.37.mp4",
+    "total_detections": 2
+  },
+  {
+    "event_id": "evt_146c971a",
+    "timestamp": "2025-12-17T14:52:45.247633",
+    "forklift_id": "FL-463",
+    "status": "LOADED",
+    "confidence": 0.85,
+    "source": "video_upload",
+    "video_file": "video_463b2d48_WhatsApp Video 2025-12-17 at 14.51.37.mp4"
+  },
+  {
+    "event_id": "evt_61c2eaa1",
+    "timestamp": "2025-12-17T14:52:33.190376",
+    "forklift_id": "FL-50E",
+    "status": "LOADED",
+    "confidence": 0.85,
+    "source": "video_upload",
+    "video_file": "video_50eeb2e0_WhatsApp Video 2025-12-17 at 14.51.37.mp4"
+  },
+  {
+    "event_id": "evt_0d62f1e3",
+    "timestamp": "2025-12-17T13:35:22.974092",
+    "forklift_id": "FL-1F0",
+    "status": "LOADED",
+    "confidence": 0.85,
+    "source": "video_upload",
+    "video_file": "video_1f0d495b_Bezig met opnemen 2025-09-16 181734.mp4"
+  },
+  {
+    "event_id": "evt_dd144e8f",
+    "timestamp": "2025-12-17T13:35:13.238782",
+    "forklift_id": "FL-F76",
+    "status": "LOADED",
+    "confidence": 0.85,
+    "source": "video_upload",
+    "video_file": "video_f76d175b_Bezig met opnemen 2025-09-16 181734.mp4"
+  },
+  {
+    "event_id": "evt_001",
+    "timestamp": "2025-12-17T10:30:00Z",
+    "forklift_id": "FL-001",
+    "status": "LOADED",
+    "confidence": 0.87
+  },
+  {
+    "event_id": "evt_002",
+    "timestamp": "2025-12-17T10:25:00Z",
+    "forklift_id": "FL-002",
+    "status": "UNLOADED",
+    "confidence": 0.91
+  }
+]

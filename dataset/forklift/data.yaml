@@ -1,0 +1,18 @@
+# Forklift Detection Dataset Configuration
+# YOLOv8 format
+
+# Dataset paths
+path: ../dataset/forklift  # dataset root dir (relative to this file)
+train: images/train  # train images (relative to 'path')
+val: images/val  # validation images (relative to 'path')
+test: images/test  # test images (optional)
+
+# Classes
+# 0: forklift_loaded (forklift carrying a load/pallet)
+# 1: forklift_unloaded (empty forklift, no load)
+names:
+  0: forklift_loaded
+  1: forklift_unloaded
+
+# Number of classes
+nc: 2

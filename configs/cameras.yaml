@@ -1,0 +1,53 @@
+# Camera Configuration - Laptop/USB Cameras
+# Use this config for testing with built-in or USB cameras
+
+cameras:
+  # Laptop built-in camera (usually device index 0)
+  - camera_id: laptop_camera
+    name: "Laptop Camera"
+    type: "usb"  # usb | rtsp
+    device_index: 0  # 0 for built-in camera, 1, 2, etc. for USB cameras
+    location: "Development/Testing"
+    resolution: "1280x720"  # Lower res for laptop cameras
+    fps: 15  # Lower FPS to reduce CPU load
+    enabled: true
+
+    # Optional: Set camera properties
+    properties:
+      brightness: 128
+      contrast: 128
+      saturation: 128
+
+    # Detection zones (optional - can skip for testing)
+    zones: []
+
+  # USB Camera example (for next week)
+  - camera_id: usb_camera_1
+    name: "USB Camera 1"
+    type: "usb"
+    device_index: 1  # Try 1, 2, 3 if 0 doesn't work
+    location: "Warehouse - Test Area"
+    resolution: "1920x1080"
+    fps: 25
+    enabled: false  # Disable until USB camera connected
+
+  # RTSP camera example (for future production deployment)
+  - camera_id: camera_rtsp_1
+    name: "RTSP Camera 1"
+    type: "rtsp"
+    rtsp_url: "rtsp://192.168.1.100:554/stream1"
+    location: "Warehouse Entry"
+    resolution: "1920x1080"
+    fps: 25
+    enabled: false  # Disabled - for reference only
+
+# Testing configuration
+testing:
+  # Use video file for testing (if you don't want to use camera)
+  use_video_file: false
+  video_file_path: "data/input/test_forklift.mp4"
+  loop_video: true  # Loop video for continuous testing
+
+  # Enable mock mode (generates fake detections - useful for UI testing)
+  mock_mode: false
+  mock_detection_interval: 3  # seconds

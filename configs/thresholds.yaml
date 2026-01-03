@@ -1,0 +1,100 @@
+# Detection and Classification Thresholds Configuration
+
+# Forklift Detection
+detection:
+  forklift_confidence: 0.6  # Minimum confidence for forklift detection (0-1)
+  min_bbox_area: 5000  # Minimum bounding box area in pixels
+  max_bbox_area: 500000  # Maximum bounding box area in pixels
+  inference_fps: 10  # Process frames at this rate (reduce for performance)
+
+# Load Classification
+classification:
+  loaded_confidence: 0.7  # Minimum confidence to classify as LOADED
+  unloaded_confidence: 0.7  # Minimum confidence to classify as UNLOADED
+  pallet_detection_confidence: 0.6  # Pallet detector threshold
+  frames_to_stabilize: 5  # Number of consecutive frames to confirm status
+  use_hybrid_classifier: true  # Use both pallet detector and binary classifier
+
+# OCR (Forklift ID Recognition)
+ocr:
+  min_confidence: 0.6  # Minimum OCR confidence
+  frames_to_stabilize: 10  # Number of frames to stabilize ID reading
+  pattern_regex: "^[A-Z]{2,4}-\\d{2,4}$"  # Expected ID format (e.g., FL-001, LIFT-1234)
+  ocr_interval: 5  # Run OCR every N frames (reduce for performance)
+  roi_strategy: true  # Use region-of-interest focusing
+
+# Object Tracking
+tracking:
+  max_age: 30  # Maximum frames to keep track without detections
+  min_hits: 3  # Minimum detections to confirm track
+  iou_threshold: 0.3  # IOU threshold for matching detections to tracks
+  use_byte_track: true  # Use ByteTrack (true) or SORT (false)
+
+# Event Creation Logic
+event_creation:
+  # Minimum confidence for status classification to trigger event
+  min_status_confidence: 0.7
+
+  # Minimum track duration before creating event (seconds)
+  min_track_duration: 3.0
+
+  # Cooldown period after event creation (seconds)
+  # No new event for same forklift within this period
+  cooldown_seconds: 30
+
+  # Require state transition (LOADED ↔ UNLOADED) to create event
+  # If false, creates event on first detection
+  require_state_transition: true
+
+  # Maximum track age before cleanup (seconds)
+  max_track_age: 60
+
+  # Save video clips for events
+  save_clips: false
+  clip_duration: 5  # seconds
+
+  # Automatically move high-confidence events to knowledge base
+  auto_knowledge_base: true
+  auto_knowledge_threshold: 0.9
+
+# Model Configuration
+models:
+  forklift_detector:
+    path: "models/forklift_detector_v1.pt"
+    version: "v1.0"
+    type: "yolov8"
+    device: "cuda"  # cuda | cpu
+    half_precision: true  # Use FP16 for faster inference
+
+  pallet_detector:
+    path: "models/pallet_detector_v1.pt"
+    version: "v1.0"
+    type: "yolov8"
+    device: "cuda"
+    half_precision: true
+
+  load_classifier:
+    path: "models/load_classifier_v1.pt"
+    version: "v1.0"
+    type: "resnet18"
+    device: "cuda"
+    half_precision: true
+
+  ocr:
+    provider: "easyocr"  # easyocr | paddleocr
+    languages: ["en"]
+    gpu: true
+
+# Performance
+performance:
+  batch_size: 1  # Process N frames at once (experimental)
+  num_workers: 2  # Number of parallel processing workers
+  frame_buffer_size: 100  # Maximum frames in buffer per camera
+  max_queue_size: 50  # Maximum detection queue size
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG | INFO | WARNING | ERROR
+  log_detections: false  # Log every detection (verbose)
+  log_events: true  # Log event creation
+  log_performance: true  # Log FPS and latency metrics

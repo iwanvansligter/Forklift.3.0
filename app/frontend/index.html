@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forklift Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            margin-bottom: 15px;
+        }
+
+        #videoDisplay {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            background: white;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .upload-zone {
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: #ebf4ff;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-ready {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-processing {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .events-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .event-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .forklift-id {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 16px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-loaded {
+            background: #fc8181;
+            color: #742a2a;
+        }
+
+        .status-unloaded {
+            background: #68d391;
+            color: #22543d;
+        }
+
+        .event-time {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .event-confidence {
+            color: #667eea;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .processing {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚜 Forklift Detection System</h1>
+            <div class="subtitle">Real-time monitoring and video analysis</div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Column: Video Display -->
+            <div>
+                <div class="card">
+                    <div class="card-title">
+                        <span>📹 Live Camera Feed</span>
+                        <span class="status-indicator status-ready" id="cameraStatus">
+                            <span style="width: 8px; height: 8px; background: #48bb78; border-radius: 50%; display: inline-block;"></span>
+                            Ready
+                        </span>
+                    </div>
+
+                    <div class="video-container">
+                        <video id="videoDisplay" autoplay muted></video>
+                    </div>
+
+                    <div class="camera-controls">
+                        <select id="cameraSelect">
+                            <option value="">Select Camera...</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="startCamera()">
+                            <span>▶</span> Start Camera
+                        </button>
+                        <button class="btn btn-danger" onclick="stopCamera()">
+                            <span>⏹</span> Stop
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-title">📤 Upload Video for Analysis</div>
+
+                    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                        <div style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">
+                            Click or drag video here to upload
+                        </div>
+                        <div style="color: #718096; font-size: 14px;">
+                            Supported formats: MP4, AVI, MOV
+                        </div>
+                    </div>
+
+                    <input type="file" id="fileInput" accept="video/*" onchange="handleVideoUpload(event)">
+
+                    <button class="btn btn-success" style="width: 100%;" onclick="processVideo()">
+                        <span>🎬</span> Process Uploaded Video
+                    </button>
+
+                    <div id="uploadStatus" style="margin-top: 15px; padding: 10px; border-radius: 6px; display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Events and Stats -->
+            <div>
+                <div class="card">
+                    <div class="card-title">
+                        <span>📊 Detection Events</span>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-success" style="padding: 8px 16px; font-size: 12px;" onclick="exportExcel()">
+                                📥 Excel
+                            </button>
+                            <button class="btn btn-success" style="padding: 8px 16px; font-size: 12px;" onclick="exportCSV()">
+                                📄 CSV
+                            </button>
+                            <button class="btn btn-primary" style="padding: 8px 16px; font-size: 12px;" onclick="loadEvents()">
+                                🔄 Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="events-list" id="eventsList">
+                        <!-- Events will be loaded here -->
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="loadedCount">0</div>
+                            <div class="stat-label">Loaded</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="unloadedCount">0</div>
+                            <div class="stat-label">Unloaded</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let videoStream = null;
+        let uploadedFile = null;
+
+        // Load cameras on page load
+        async function loadCameras() {
+            try {
+                const response = await fetch(`${API_BASE}/api/cameras`);
+                const data = await response.json();
+
+                const select = document.getElementById('cameraSelect');
+                select.innerHTML = '<option value="">Select Camera...</option>';
+
+                data.cameras.forEach(camera => {
+                    const option = document.createElement('option');
+                    option.value = camera.camera_id;
+                    option.textContent = `${camera.name} - ${camera.location}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading cameras:', error);
+            }
+        }
+
+        // Start camera
+        async function startCamera() {
+            const select = document.getElementById('cameraSelect');
+            const cameraId = select.value;
+
+            if (!cameraId) {
+                alert('Please select a camera first');
+                return;
+            }
+
+            try {
+                // Get user media (webcam)
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 1280, height: 720 }
+                });
+
+                const video = document.getElementById('videoDisplay');
+                video.srcObject = videoStream;
+
+                updateStatus('Processing', 'status-processing');
+
+                // Start detection (you can implement this endpoint)
+                console.log('Camera started:', cameraId);
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                alert('Could not access camera. Please check permissions.');
+            }
+        }
+
+        // Stop camera
+        function stopCamera() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+
+                const video = document.getElementById('videoDisplay');
+                video.srcObject = null;
+
+                updateStatus('Ready', 'status-ready');
+            }
+        }
+
+        // Update camera status
+        function updateStatus(text, className) {
+            const status = document.getElementById('cameraStatus');
+            status.className = `status-indicator ${className}`;
+            status.innerHTML = `
+                <span style="width: 8px; height: 8px; background: ${className === 'status-ready' ? '#48bb78' : '#f6ad55'}; border-radius: 50%; display: inline-block;"></span>
+                ${text}
+            `;
+        }
+
+        // Handle video upload
+        function handleVideoUpload(event) {
+            uploadedFile = event.target.files[0];
+            if (uploadedFile) {
+                const status = document.getElementById('uploadStatus');
+                status.style.display = 'block';
+                status.style.background = '#c6f6d5';
+                status.style.color = '#22543d';
+                status.textContent = `✓ File selected: ${uploadedFile.name} (${(uploadedFile.size / 1024 / 1024).toFixed(2)} MB)`;
+            }
+        }
+
+        // Drag and drop support
+        const uploadZone = document.getElementById('uploadZone');
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                uploadedFile = files[0];
+                const status = document.getElementById('uploadStatus');
+                status.style.display = 'block';
+                status.style.background = '#c6f6d5';
+                status.style.color = '#22543d';
+                status.textContent = `✓ File selected: ${uploadedFile.name} (${(uploadedFile.size / 1024 / 1024).toFixed(2)} MB)`;
+            }
+        });
+
+        // Process video
+        async function processVideo() {
+            if (!uploadedFile) {
+                alert('Please select a video file first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', uploadedFile);
+
+            const status = document.getElementById('uploadStatus');
+            status.style.display = 'block';
+            status.style.background = '#feebc8';
+            status.style.color = '#7c2d12';
+            status.textContent = '⏳ Uploading and processing video...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/upload-video`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('Response status:', response.status);
+                const result = await response.json();
+                console.log('Result:', result);
+
+                if (result.success) {
+                    status.style.background = '#c6f6d5';
+                    status.style.color = '#22543d';
+                    status.textContent = `✓ Video processed! Detected ${result.total_passes} forklift passes (${result.loaded_count} loaded, ${result.unloaded_count} unloaded)`;
+
+                    // Update stats
+                    document.getElementById('loadedCount').textContent = result.loaded_count;
+                    document.getElementById('unloadedCount').textContent = result.unloaded_count;
+
+                    // Display events
+                    console.log('Calling displayProcessedEvents with:', result.events);
+                    displayProcessedEvents(result.events);
+                } else {
+                    status.style.background = '#fed7d7';
+                    status.style.color = '#742a2a';
+                    status.textContent = `✗ Error: ${result.error || 'Unknown error'}`;
+                }
+            } catch (error) {
+                console.error('Error processing video:', error);
+                status.style.background = '#fed7d7';
+                status.style.color = '#742a2a';
+                status.textContent = '✗ Error processing video. Please try again.';
+            }
+        }
+
+        // Display processed events from video upload
+        function displayProcessedEvents(events) {
+            console.log('displayProcessedEvents called with events:', events);
+            const eventsList = document.getElementById('eventsList');
+
+            if (!eventsList) {
+                console.error('eventsList element not found!');
+                return;
+            }
+
+            eventsList.innerHTML = '';
+
+            if (!events || events.length === 0) {
+                console.log('No events to display');
+                eventsList.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">No forklift detections found</div>';
+                return;
+            }
+
+            console.log(`Displaying ${events.length} events`);
+            events.forEach((event, index) => {
+                console.log(`Creating event item ${index + 1}:`, event);
+                const eventItem = document.createElement('div');
+                eventItem.className = 'event-item';
+                eventItem.innerHTML = `
+                    <div class="event-header">
+                        <span class="forklift-id">${event.forklift_id}</span>
+                        <span class="status-badge ${event.status === 'LOADED' ? 'status-loaded' : 'status-unloaded'}">
+                            ${event.status}
+                        </span>
+                    </div>
+                    <div class="event-time">${new Date(event.timestamp).toLocaleString()}</div>
+                    <div class="event-confidence">Confidence: ${(event.confidence * 100).toFixed(1)}%</div>
+                    <div class="event-time">First seen: ${event.first_seen.toFixed(1)}s | Duration: ${event.duration.toFixed(1)}s</div>
+                `;
+                eventsList.appendChild(eventItem);
+            });
+            console.log('All events displayed successfully');
+        }
+
+        // Load events
+        async function loadEvents() {
+            try {
+                const response = await fetch(`${API_BASE}/api/events`);
+                const data = await response.json();
+
+                const eventsList = document.getElementById('eventsList');
+                eventsList.innerHTML = '';
+
+                let loadedCount = 0;
+                let unloadedCount = 0;
+
+                data.events.forEach(event => {
+                    if (event.status === 'LOADED') loadedCount++;
+                    else unloadedCount++;
+
+                    const eventItem = document.createElement('div');
+                    eventItem.className = 'event-item';
+                    eventItem.innerHTML = `
+                        <div class="event-header">
+                            <span class="forklift-id">${event.forklift_id}</span>
+                            <span class="status-badge ${event.status === 'LOADED' ? 'status-loaded' : 'status-unloaded'}">
+                                ${event.status}
+                            </span>
+                        </div>
+                        <div class="event-time">${new Date(event.timestamp).toLocaleString()}</div>
+                        <div class="event-confidence">Confidence: ${(event.confidence * 100).toFixed(1)}%</div>
+                    `;
+                    eventsList.appendChild(eventItem);
+                });
+
+                document.getElementById('loadedCount').textContent = loadedCount;
+                document.getElementById('unloadedCount').textContent = unloadedCount;
+            } catch (error) {
+                console.error('Error loading events:', error);
+            }
+        }
+
+        // Export to Excel
+        function exportExcel() {
+            window.location.href = `${API_BASE}/api/export/excel`;
+        }
+
+        // Export to CSV
+        function exportCSV() {
+            window.location.href = `${API_BASE}/api/export/csv`;
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadCameras();
+            loadEvents();
+            setInterval(loadEvents, 5000); // Auto-refresh every 5 seconds
+        });
+    </script>
+</body>
+</html>

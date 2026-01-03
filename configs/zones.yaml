@@ -1,0 +1,78 @@
+# Detection Zones Configuration
+# Define spatial zones for event triggering
+
+zones:
+  - zone_id: entry_zone_1
+    name: "Main Entry Gate"
+    camera_id: camera_1
+    type: entry_exit  # entry_exit | loading | parking | restricted
+    enabled: true
+    description: "Monitors forklifts entering/exiting warehouse"
+
+    # Polygon defining zone boundary (absolute pixel coordinates)
+    # Draw zones using web UI or calibration tool
+    polygon:
+      - [100, 200]   # Top-left
+      - [500, 200]   # Top-right
+      - [500, 800]   # Bottom-right
+      - [100, 800]   # Bottom-left
+
+    # Zone-specific rules
+    rules:
+      create_event_on_entry: true
+      create_event_on_exit: true
+      alert_on_loaded: false  # Alert when loaded forklift enters
+      alert_on_unloaded: false
+
+    # Override thresholds for this zone
+    overrides:
+      min_status_confidence: 0.75
+
+  - zone_id: loading_zone_1
+    name: "Loading Dock Area"
+    camera_id: camera_2
+    type: loading
+    enabled: true
+    description: "Loading dock where forklifts load/unload"
+
+    polygon:
+      - [200, 300]
+      - [1700, 300]
+      - [1700, 900]
+      - [200, 900]
+
+    rules:
+      create_event_on_entry: true
+      create_event_on_exit: false
+      alert_on_loaded: true
+      alert_on_unloaded: false
+      track_dwell_time: true  # Track how long forklift stays in zone
+
+    overrides:
+      min_track_duration: 5.0  # Longer duration for loading zone
+
+  - zone_id: restricted_zone_1
+    name: "Restricted Area"
+    camera_id: camera_1
+    type: restricted
+    enabled: false  # Disabled for now
+    description: "Area where forklifts should not enter"
+
+    polygon:
+      - [1200, 100]
+      - [1800, 100]
+      - [1800, 400]
+      - [1200, 400]
+
+    rules:
+      create_event_on_entry: true
+      create_event_on_exit: false
+      alert_on_loaded: true
+      alert_on_unloaded: true
+      alert_priority: high  # low | medium | high
+
+# Global zone settings
+global:
+  enabled: true  # Enable zone-based detection globally
+  require_zone_for_events: false  # If true, only create events for detections in zones
+  draw_zones_on_stream: true  # Overlay zones on video stream

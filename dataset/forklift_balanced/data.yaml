@@ -1,0 +1,7 @@
+path: dataset\forklift_balanced
+train: images/train
+val: images/val
+names:
+  0: forklift_unloaded
+  1: forklift_loaded
+nc: 2
