@@ -2,7 +2,7 @@
 
 An AI-powered system for detecting forklifts and classifying load status (LOADED/UNLOADED) using YOLOv8 object detection with video upload processing and CSV export capabilities.
 
-## Current Status (January 2025)
+## Current Status (January 2026)
 
 **✅ Working Features:**
 - Video upload and processing
@@ -332,7 +332,7 @@ To reduce fragmentation, adjust tracking parameters (see Configuration section a
 ## Project Status
 
 **Version**: 2.0 (MVP - Video Processing)
-**Last Updated**: January 2025
+**Last Updated**: January 2026
 **Status**: Working MVP for video upload and processing
 
 ### Next Steps
